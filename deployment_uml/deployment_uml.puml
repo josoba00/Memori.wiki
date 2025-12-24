@@ -1,0 +1,12 @@
+@startuml
+skinparam {
+defaultTextAlignment center
+}
+node "user browser" <<device>> as user
+node "Memori" <<web-server>> as web
+node "Memori deployment" <<deployment>> as deployment
+
+
+deployment -> web :internet / http upload
+web <- user:internet / https
+@enduml

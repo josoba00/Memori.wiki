@@ -1,0 +1,180 @@
+@startuml uml
+skinparam linetype ortho
+
+package memori.g1t2 {
+    package model {
+        class Card {
+            - id: Long
+            - container: Deck
+            - frontSideContent: String
+            - backSideContent: String
+            - creationDate: Date
+            - cardInfos: Set<UserCardInfo>
+            - isFlipped: boolean
+        }
+        class Deck {
+            - id: Long
+            - title: String
+            - description: String
+            - creationDate: Date
+            - status: DeckStatus
+            - creator: User
+            - content: List<Card>
+            - bookmarkedBy: Set<User>
+        }
+        enum DeckStatus {
+            PRIVATE
+            PUBLIC
+            LOCKED
+        }
+        class User {
+        - username: String
+        - creationDate: Date
+        - password: String
+        - firstName: String
+        - lastName: String
+        - email: String
+        - enabled: boolean
+        - roles: Set<UserRole>
+        - createdDecks: Set<Deck>
+        - bookmarks: Set<Deck>
+        - cardInfos: Set<UserCardInfo>
+        }
+        class UserCardInfo {
+            - id: UserCardInfoID
+            - card: Card
+            - user: User
+            - creationDate: Date
+            - repetitionsDate: Date
+            - efFactor: float
+            - numberOfRepetitions: int
+            - learnInterval: int
+
+        }
+        class UserCardInfoID {
+            - cardID: Long
+            - username: String
+        }
+        enum UserRole {
+            ADMIN
+            LEARNER
+        }
+        Card -* Deck
+        UserCardInfoID -> Card
+        UserCardInfo *-- UserCardInfoID
+        UserCardInfoID -> User
+        User .> UserRole
+        DeckStatus ..> Deck
+        Deck <-- User
+    }
+
+    package services {
+        class DeckService {
+                - deckRepository: DeckRepository
+                - sessionInfoBean: SessionInfoBean
+            }
+        class EmailSenderService {
+            - mailSender: JavaMailSender
+            - freeMarkerConfigurer: FreeMarkerConfigurer
+            - logger: Logger
+        }
+        interface MessageSenderService
+
+        class UserService {
+            - userRepository: UserRepository
+        }
+        class LearnService {
+                - userCardInfoRepository: UserCardInfoRepository
+            }
+        MessageSenderService <- DeckService
+        MessageSenderService ^-- EmailSenderService
+
+        LearnService -[hidden]- UserService
+
+        }
+
+
+
+    package ui {
+       package controllers {
+            class AdminController {
+                   - userService: UserService
+                   - deckService: DeckService
+               }
+
+               class DeckDetailController {
+                   - deckService: DeckService
+                   - sessionInfoBean: SessionInfoBean
+                   - userService: UserService
+                   - deck: DeckService
+                   - cards: Set<Cards>
+               }
+
+               class DeckListController {
+                   - deckService: DeckService
+                   - sessionInfoBean: SessionInfoBean
+               }
+
+               class LearnController {
+                   - sessionInfoBean: SessionInfoBean
+                   - learnService: LearnService
+                   - cardsQueue: Queue<Card>
+                   - neverLearnedCards: Queue<Card>
+                   - difficulty: int
+               }
+               class UserBookmarkController {
+                   - userService: UserService
+                   - sessionInfoBean: SessionInfoBean
+               }
+
+               class UserDetailController {
+                   - userService: UserService
+                   - adminController: AdminController
+                   - user: User
+               }
+               class UserListController {
+                   - userService: UserService
+               }
+               UserDetailController -> AdminController
+               LearnController -[hidden]- UserDetailController
+            }
+       package beans{
+            class UserBean {
+                - user: User
+                - errors: Set<>
+                - adminController: AdminController
+            }
+
+            class DeckBean {
+                - sessionInfoBean: SessionInfoBean
+                - deckService: DeckService
+                - userService: UserService
+            }
+
+            class SessionInfoBean {
+                - userService: UserService
+                - currentUser: User
+            }
+       }
+        DeckBean <-- UserBean
+        beans --> controllers
+       }
+
+       package repositories{
+            interface AbstractRepository
+            interface CardRepository
+            interface DeckRepository
+            interface UserCardInfoRepository
+            interface UserRepository
+
+            AbstractRepository ^-l- CardRepository
+            AbstractRepository ^-r- DeckRepository
+            AbstractRepository ^-- UserRepository
+            AbstractRepository ^-- UserCardInfoRepository
+       }
+       ui -> services
+       services -> model
+       services --> repositories
+       repositories -> model
+    }
+@enduml

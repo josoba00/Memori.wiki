@@ -1,0 +1,65 @@
+@startuml
+skinparam linetype ortho
+!theme reddress-darkblue
+!define primary_key <b><color:#b8861b><&key></color></b>
+!define foreign_key <color:#aaaaaa><&key></color>
+!define column <color:#efefef><&media-record></color>
+entity user {
+  primary_key username: VARCHAR[100]
+  column creation_date: TIMESTAMP
+  column email: VARCHAR[255]
+  column enabled: BOOLEAN
+  column first_name: VARCHAR[255]
+  column last_name: VARCHAR[255]
+}
+
+entity user_user_role {
+  primary_key username: VARCHAR[100]
+  column roles: VARCHAR[255]
+}
+
+user_user_role }o--o| user
+
+entity deck {
+  primary_key id: BIGINT
+  foreign_key creator: VARCHAR[100]
+  column creation_date: TIMESTAMP
+  column description: VARCHAR[255]
+  column status: VARCHAR[255]
+  column title: VARCHAR[255]
+}
+
+user ||--|| deck
+
+entity bookmarks {
+  foreign_key user_username: VARCHAR[100]
+  foreign_key deck_id: BIGINT
+}
+
+bookmarks }o--o| deck
+bookmarks }o--o| user
+
+entity card {
+  primary_key id: BIGINT
+  foreign_key container_id: BIGINT
+  column back_side_content: VARCHAR[255]
+  column creation_date: TIMESTAMP
+  column front_side_content: VARCHAR[255]
+}
+
+card ||--|| deck
+
+entity user_card_info {
+  foreign_key card_id: BIGINT
+  foreign_key user_username: VARCHAR[255]
+  column creation_date: TIMESTAMP
+  column ef_factor: FLOAT
+  column is_flipped: BOOLEAN
+  column number_of_repetitions: INTEGER
+  column repetition_date: TIMESTAMP
+}
+
+user_card_info }o--o| user
+user_card_info }o-o| card
+
+@enduml
