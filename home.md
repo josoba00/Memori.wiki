@@ -2,9 +2,9 @@
 This is a software project for the course software architecture, to provide a web application to for learning according to [Spaced Repetition](https://en.wikipedia.org/wiki/Spaced_repetition) and [Active Recall](https://en.wikipedia.org/wiki/Testing_effect) algorithms.
 
 ## Links
-[documentation](documentation/documentation)
+[Documentation](documentation/documentation)
 
-[milestones](milestones)
+[Milestones](milestones)
 
 [UI sketches](ui_design_sketches)
 
